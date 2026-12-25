@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>3D 深淵迴廊 - 10關挑戰與最終Boss</title>
+<link rel="stylesheet" href="style.css">
+<script>
+window.onerror = function(msg, url, line) {
+  const s = document.getElementById('status');
+  if (s) { s.innerText = '錯誤：' + msg + ' (第' + line + '行)'; s.style.color = '#ff4d4d'; }
+};
+document.write('<scr' + 'ipt src="https:/' + '/unpkg.com' + '/three@0.160.0/build/three.min.js"></scr' + 'ipt>');
+document.write('<scr' + 'ipt src="https:/' + '/unpkg.com' + '/peerjs@1.5.4/dist/peerjs.min.js"></scr' + 'ipt>');
+</script>
+</head>
+<body>
+
+<div id="lobby">
+  <h1>3D 深淵迴廊</h1>
+  <p>第一人稱雙人恐怖遊戲（共 10 關 + Boss 關）<br>通過第 4 關即可解鎖自由選擇地圖！</p>
+
+  <div id="map-select-box" class="box" style="display:none; border-color:#ffd700;">
+    <div style="color:#ffd700; font-weight:bold; margin-bottom:6px;">🏆 已通過第 4 關：自由選擇地圖</div>
+    <select id="level-select" style="width:100%; padding:8px; background:#000; color:#fff; border:1px solid #ffd700; border-radius:4px; font-size:14px;">
+      <option value="0">第 1 關：深淵迴廊</option>
+      <option value="1">第 2 關：血色迷宮</option>
+      <option value="2">第 3 關：幽暗地牢</option>
+      <option value="3">第 4 關：聖誕煉獄（含聖誕禮物）</option>
+      <option value="4">第 5 關：迷霧荒野</option>
+      <option value="5">第 6 關：骸骨走廊</option>
+      <option value="6">第 7 關：絕望深坑</option>
+      <option value="7">第 8 關：暗影監獄</option>
+      <option value="8">第 9 關：煉獄邊境</option>
+      <option value="9">第 10 關：無盡夢魘</option>
+      <option value="10">👑 最終 Boss 關：55×55 深淵魔王殿</option>
+    </select>
+  </div>
+
+  <div class="box">
+    <div>【方法一】建立新房間（當房主）</div>
+    <div id="my-id-display">產生代碼中...</div>
+    <div style="font-size: 12px; color: #777;">反白複製上方代碼傳給朋友，等待對方加入</div>
+  </div>
+  <div class="box">
+    <div>【方法二】加入朋友的房間</div>
+    <input type="text" id="join-id" placeholder="輸入房主的代碼">
+    <button id="btn-join" disabled>連線並進入 3D 迷宮</button>
+  </div>
+  <div id="status">正在載入 3D 引擎與連線伺服器...</div>
+</div>
+
+<div id="hud">
+  <div class="hud-text" id="hud-keys">第 1 關 | 目標：0 / 3</div>
+  <div class="hud-text" id="hud-tip" style="font-size: 14px; color: #ff6666;">按 ESC 可解鎖滑鼠，小心黑暗中的怪物...</div>
+</div>
+
+<div id="crosshair"></div>
+<div id="lock-tip">點擊畫面鎖定滑鼠，開始第一人稱視角</div>
+
+<div id="jumpscare">
+  <div id="scare-face">💀</div>
+  <div id="scare-msg">你們被抓到了</div>
+  <button onclick="location.reload()" style="width: 200px; margin-top: 30px;">重新開始</button>
+</div>
+
+<script src="s1_levels.js"></script>
+<script src="s2_world.js"></script>
+<script src="s3_models.js"></script>
+<script src="s4_net.js"></script>
+<script src="s5_loop.js"></script>
+</body>
+</html>
