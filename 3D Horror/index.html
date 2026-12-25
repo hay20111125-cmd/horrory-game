@@ -5,7 +5,8 @@
 <title>3D 深淵迴廊 - 10關挑戰與最終Boss</title>
 <link rel="stylesheet" href="style.css">
 <script>
-window.onerror = function(msg, url, line) {
+window.onerror = function(msg, url, line) {if (line === 0 || msg === 'Script error.') return;
+
   const s = document.getElementById('status');
   if (s) { s.innerText = '錯誤：' + msg + ' (第' + line + '行)'; s.style.color = '#ff4d4d'; }
 };
