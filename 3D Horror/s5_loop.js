@@ -81,8 +81,8 @@ function gameLoop() {
       const mAngle = Math.atan2(wp.x - monster.x, wp.z - monster.z);
       const curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeed + keysData.filter(k => k.collected).length * 0.004;
       const sx = Math.sin(mAngle) * curSpeed, sz = Math.cos(mAngle) * curSpeed;
-      if (canMove(monster.x + sx, monster.z, 0.35)) monster.x += sx;
-      if (canMove(monster.x, monster.z + sz, 0.35)) monster.z += sz;
+      if (canMove(monster.x + sx, monster.z, 0.09)) monster.x += sx;
+      if (canMove(monster.x, monster.z + sz, 0.09)) monster.z += sz;
       monsterGroup.rotation.y = mAngle;
 
       if (LEVELS[currentLevelIdx].isBoss && !fireball.active && Date.now() - lastFireballTime > 3500) {
