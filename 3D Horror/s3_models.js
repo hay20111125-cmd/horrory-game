@@ -1,14 +1,32 @@
-const partnerGroup = new THREE.Group();
-const pHead = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0xffccaa })); pHead.position.y = 1.58;
-const pTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.65, 0.24), new THREE.MeshStandardMaterial({ color: 0x2b5b84 })); pTorso.position.y = 1.07;
-const pLegL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), new THREE.MeshStandardMaterial({ color: 0x1e242b })); pLegL.position.set(-0.13, 0.36, 0);
-const pLegR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), new THREE.MeshStandardMaterial({ color: 0x1e242b })); pLegR.position.set(0.13, 0.36, 0);
-const pArmL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.16), new THREE.MeshStandardMaterial({ color: 0x2b5b84 })); pArmL.position.set(-0.32, 1.08, 0);
-const pArmR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.55), new THREE.MeshStandardMaterial({ color: 0x2b5b84 })); pArmR.position.set(0.32, 1.25, -0.2);
-const torchMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x111111 })); torchMesh.rotation.x = Math.PI / 2; torchMesh.position.set(0.32, 1.25, -0.5);
-const pLight = new THREE.SpotLight(0xddeeff, 15, 30, Math.PI / 4, 0.4, 0.5); pLight.position.set(0.32, 1.25, -0.55); pLight.target.position.set(0.32, 1.25, -5);
-partnerGroup.add(pHead, pTorso, pLegL, pLegR, pArmL, pArmR, torchMesh, pLight, pLight.target);
-scene.add(partnerGroup);
+// 動態建立每位隊友的立體人形模型與手電筒（支援多人同時在場）
+const partnerMeshes = {};
+const partnerColors = [0x2b5b84, 0x2e7d32, 0x8e24aa, 0xd84315, 0x00838f, 0xc62828];
+
+function getOrCreatePartnerMesh(id, colorIdx = 0) {
+  if (partnerMeshes[id]) return partnerMeshes[id];
+  const group = new THREE.Group();
+  const shirtColor = partnerColors[colorIdx % partnerColors.length];
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffccaa });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e242b });
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), skinMat); head.position.y = 1.58;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.65, 0.24), shirtMat); torso.position.y = 1.07;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantsMat); legL.position.set(-0.13, 0.36, 0);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantsMat); legR.position.set(0.13, 0.36, 0);
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.16), shirtMat); armL.position.set(-0.32, 1.08, 0);
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.55), shirtMat); armR.position.set(0.32, 1.25, -0.2);
+  const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+  torch.rotation.x = Math.PI / 2; torch.position.set(0.32, 1.25, -0.5);
+
+  const pLight = new THREE.SpotLight(0xddeeff, 12, 25, Math.PI / 4, 0.4, 0.5);
+  pLight.position.set(0.32, 1.25, -0.55); pLight.target.position.set(0.32, 1.25, -5);
+  group.add(head, torso, legL, legR, armL, armR, torch, pLight, pLight.target);
+  scene.add(group);
+
+  partnerMeshes[id] = { group, legL, legR };
+  return partnerMeshes[id];
+}
 
 const monsterGroup = new THREE.Group();
 const mSkinMat = new THREE.MeshStandardMaterial({ color: 0x8c8585, roughness: 0.9 });
