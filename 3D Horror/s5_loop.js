@@ -137,7 +137,7 @@ function gameLoop() {
   Object.keys(playersMap).forEach((pid, idx) => {
     if (pid === me.id) return;
     const p = playersMap[pid];
-    const obj = getOrCreatePartnerMesh(pid, idx);
+    const obj = getOrCreatePartnerMesh(pid, idx, p ? p.name : '隊友');
     obj.group.visible = !!(p && p.alive);
     if (p && p.alive) {
       obj.group.position.set(p.x, 0, p.z); obj.group.rotation.y = p.yaw;
