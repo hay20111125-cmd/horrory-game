@@ -48,16 +48,16 @@ function createBossMap55() {
 }
 
 const LEVELS = new Array();
-LEVELS.push({ name: "第 1 關：深淵迴廊", fogColor: 0x000000, fogDensity: 0.045, wallColor: 0x55555e, baseMonsterSpeed: 0.060, monsterStart: { x: 70, z: 30 }, map: M1, keys: [{ x: 22, z: 6 }, { x: 42, z: 38 }, { x: 70, z: 6 }] });
-LEVELS.push({ name: "第 2 關：血色迷宮", fogColor: 0x1a0000, fogDensity: 0.048, wallColor: 0x663333, baseMonsterSpeed: 0.060, monsterStart: { x: 70, z: 38 }, map: M2, keys: [{ x: 14, z: 22 }, { x: 46, z: 6 }, { x: 74, z: 6 }] });
-LEVELS.push({ name: "第 3 關：幽暗地牢", fogColor: 0x0a001a, fogDensity: 0.052, wallColor: 0x3b3355, baseMonsterSpeed: 0.060, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }] });
-LEVELS.push({ name: "第 4 關：聖誕煉獄", fogColor: 0x021208, fogDensity: 0.055, wallColor: 0x2d4a36, baseMonsterSpeed: 0.060, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22, isGift: true }] });
-LEVELS.push({ name: "第 5 關：迷霧荒野", fogColor: 0x080808, fogDensity: 0.060, wallColor: 0x444444, baseMonsterSpeed: 0.090, monsterStart: { x: 70, z: 30 }, map: M1, keys: [{ x: 22, z: 6 }, { x: 42, z: 38 }, { x: 70, z: 6 }, { x: 6, z: 38 }] });
-LEVELS.push({ name: "第 6 關：骸骨走廊", fogColor: 0x140800, fogDensity: 0.064, wallColor: 0x594233, baseMonsterSpeed: 0.090, monsterStart: { x: 70, z: 38 }, map: M2, keys: [{ x: 14, z: 22 }, { x: 46, z: 6 }, { x: 74, z: 6 }, { x: 46, z: 38 }] });
-LEVELS.push({ name: "第 7 關：絕望深坑", fogColor: 0x000d1a, fogDensity: 0.068, wallColor: 0x2b3e50, baseMonsterSpeed: 0.090, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }, { x: 74, z: 30 }] });
-LEVELS.push({ name: "第 8 關：暗影監獄", fogColor: 0x120012, fogDensity: 0.072, wallColor: 0x452745, baseMonsterSpeed: 0.090, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22 }, { x: 22, z: 38 }] });
-LEVELS.push({ name: "第 9 關：煉獄邊境", fogColor: 0x1f0000, fogDensity: 0.076, wallColor: 0x5c1a1a, baseMonsterSpeed: 0.090, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }, { x: 74, z: 30 }] });
-LEVELS.push({ name: "第 10 關：無盡夢魘", fogColor: 0x000000, fogDensity: 0.080, wallColor: 0x222226, baseMonsterSpeed: 0.090, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22 }, { x: 22, z: 38 }] });
+LEVELS.push({ name: "第 1 關：深淵迴廊", fogColor: 0x000000, fogDensity: 0.045, wallColor: 0x55555e, baseMonsterSpeed: 0.036, monsterStart: { x: 70, z: 30 }, map: M1, keys: [{ x: 22, z: 6 }, { x: 42, z: 38 }, { x: 70, z: 6 }] });
+LEVELS.push({ name: "第 2 關：血色迷宮", fogColor: 0x1a0000, fogDensity: 0.048, wallColor: 0x663333, baseMonsterSpeed: 0.036, monsterStart: { x: 70, z: 38 }, map: M2, keys: [{ x: 14, z: 22 }, { x: 46, z: 6 }, { x: 74, z: 6 }] });
+LEVELS.push({ name: "第 3 關：幽暗地牢", fogColor: 0x0a001a, fogDensity: 0.052, wallColor: 0x3b3355, baseMonsterSpeed: 0.036, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }] });
+LEVELS.push({ name: "第 4 關：聖誕煉獄", fogColor: 0x021208, fogDensity: 0.055, wallColor: 0x2d4a36, baseMonsterSpeed: 0.036, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22, isGift: true }] });
+LEVELS.push({ name: "第 5 關：迷霧荒野", fogColor: 0x080808, fogDensity: 0.060, wallColor: 0x444444, baseMonsterSpeed: 0.036, monsterStart: { x: 70, z: 30 }, map: M1, keys: [{ x: 22, z: 6 }, { x: 42, z: 38 }, { x: 70, z: 6 }, { x: 6, z: 38 }] });
+LEVELS.push({ name: "第 6 關：骸骨走廊", fogColor: 0x140800, fogDensity: 0.064, wallColor: 0x594233, baseMonsterSpeed: 0.036, monsterStart: { x: 70, z: 38 }, map: M2, keys: [{ x: 14, z: 22 }, { x: 46, z: 6 }, { x: 74, z: 6 }, { x: 46, z: 38 }] });
+LEVELS.push({ name: "第 7 關：絕望深坑", fogColor: 0x000d1a, fogDensity: 0.068, wallColor: 0x2b3e50, baseMonsterSpeed: 0.036, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }, { x: 74, z: 30 }] });
+LEVELS.push({ name: "第 8 關：暗影監獄", fogColor: 0x120012, fogDensity: 0.072, wallColor: 0x452745, baseMonsterSpeed: 0.040, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22 }, { x: 22, z: 38 }] });
+LEVELS.push({ name: "第 9 關：煉獄邊境", fogColor: 0x1f0000, fogDensity: 0.076, wallColor: 0x5c1a1a, baseMonsterSpeed: 0.040, monsterStart: { x: 42, z: 22 }, map: M3, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 30 }, { x: 74, z: 30 }] });
+LEVELS.push({ name: "第 10 關：無盡夢魘", fogColor: 0x000000, fogDensity: 0.080, wallColor: 0x222226, baseMonsterSpeed: 0.060, monsterStart: { x: 74, z: 22 }, map: M4, keys: [{ x: 74, z: 6 }, { x: 6, z: 38 }, { x: 42, z: 14 }, { x: 42, z: 22 }, { x: 22, z: 38 }] });
 LEVELS.push({ name: "👑 最終 Boss 關：55×55 深淵魔王殿", isBoss: true, fogColor: 0x1a0005, fogDensity: 0.045, wallColor: 0x4a1525, baseMonsterSpeed: 0.095, monsterStart: { x: 110, z: 110 }, map: createBossMap55(), keys: [{ x: 210, z: 10 }, { x: 10, z: 210 }, { x: 210, z: 110 }, { x: 110, z: 210 }, { x: 110, z: 106, isGift: true }] });
 
 let currentLevelIdx = 0, MAP = LEVELS[0].map;
