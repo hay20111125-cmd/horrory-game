@@ -43,7 +43,7 @@ window.addEventListener('resize', () => { camera.aspect = window.innerWidth / wi
 function gameLoop() {
   if (!gameRunning) return;
   if (me.alive && !levelTransitioning) {
-    const speed = (isHost && cheats.speed) ? 0.30 : 0.12;
+    const speed = (isHost && cheats.speed) ? 0.30 : 0.51;
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     let dx = 0, dz = 0;
     if (input['w'] || input['arrowup']) { dx += fx * speed; dz += fz * speed; }
