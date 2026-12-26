@@ -69,7 +69,7 @@ function setupConnection() {
   });
 }
 
-function canMove(nx, nz, r = 0.3) {
+function canMove(nx, nz, r = 0.6) {
   const pts = [[nx - r, nz - r], [nx + r, nz - r], [nx - r, nz + r], [nx + r, nz + r]];
   for (let [px, pz] of pts) {
     const col = Math.floor(px / TILE), row = Math.floor(pz / TILE);
