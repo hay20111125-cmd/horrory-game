@@ -4,9 +4,8 @@ const input = {};
 const cheats = { god: false, noclip: false, speed: false, fullbright: false, esp: false, keysFlash: false };
 let lastFireballTime = 0;
 
-// 多人連線儲存結構：支援多位玩家同時在線
-const hostConns = []; // 房主儲存所有訪客連線
-let playersMap = {};  // 儲存所有玩家狀態 { id: { x, z, yaw, alive, respawns } }
+const hostConns = [];
+let playersMap = {};
 
 if (localStorage.getItem('scare3d_unlocked_lv4') === 'true') {
   const mapBox = document.getElementById('map-select-box');
@@ -21,7 +20,6 @@ peer.on('open', id => {
   document.getElementById('btn-join').disabled = false;
 });
 
-// 房主接收多位朋友連線（不限人數，隨時可加入）
 peer.on('connection', connection => {
   isHost = true;
   hostConns.push(connection);
@@ -57,7 +55,7 @@ function startGameAsHost() {
   const sel = document.getElementById('level-select');
   const startIdx = sel ? (parseInt(sel.value, 10) || 0) : 0;
   loadLevel(startIdx);
-    const nameInput = document.getElementById('player-name');
+  const nameInput = document.getElementById('player-name');
   me.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : '👑 房主';
   me.alive = true; me.respawns = 1;
   playersMap[me.id] = me;
@@ -65,7 +63,6 @@ function startGameAsHost() {
   gameRunning = true; requestAnimationFrame(gameLoop);
 }
 
-// 房主端處理每位加入的訪客訊息
 function setupClientConnection(c) {
   c.on('data', data => {
     if (data.type === 'guestSync') {
@@ -82,14 +79,14 @@ function setupClientConnection(c) {
   });
 }
 
-// 訪客端連線到房主
 function setupGuestConnection(c) {
+  if (!c) return;
   c.on('open', () => {
     initAudio();
     document.getElementById('lobby').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
     loadLevel(0);
-        const nameInput = document.getElementById('player-name');
+    const nameInput = document.getElementById('player-name');
     me.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : ('隊友-' + shortId.slice(-4));
     me.alive = true; me.respawns = 1;
     lockTip.style.display = 'block'; updateHUD();
