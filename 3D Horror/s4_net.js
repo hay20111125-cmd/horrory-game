@@ -57,6 +57,8 @@ function startGameAsHost() {
   const sel = document.getElementById('level-select');
   const startIdx = sel ? (parseInt(sel.value, 10) || 0) : 0;
   loadLevel(startIdx);
+    const nameInput = document.getElementById('player-name');
+  me.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : '👑 房主';
   me.alive = true; me.respawns = 1;
   playersMap[me.id] = me;
   lockTip.style.display = 'block'; updateHUD();
@@ -87,6 +89,8 @@ function setupGuestConnection(c) {
     document.getElementById('lobby').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
     loadLevel(0);
+        const nameInput = document.getElementById('player-name');
+    me.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : ('隊友-' + shortId.slice(-4));
     me.alive = true; me.respawns = 1;
     lockTip.style.display = 'block'; updateHUD();
     gameRunning = true; requestAnimationFrame(gameLoop);
