@@ -79,7 +79,8 @@ function gameLoop() {
     if (target) {
       const wp = getNextWaypoint(monster.x, monster.z, target.x, target.z);
       const mAngle = Math.atan2(wp.x - monster.x, wp.z - monster.z);
-      const curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeed + keysData.filter(k => k.collected).length * 0.004;
+      const curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeedconst curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeed;
+;
       const sx = Math.sin(mAngle) * curSpeed, sz = Math.cos(mAngle) * curSpeed;
       if (canMove(monster.x + sx, monster.z, 0.35)) monster.x += sx;
       if (canMove(monster.x, monster.z + sz, 0.35)) monster.z += sz;
