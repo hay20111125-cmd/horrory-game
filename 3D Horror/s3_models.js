@@ -2,8 +2,46 @@
 const partnerMeshes = {};
 const partnerColors = [0x2b5b84, 0x2e7d32, 0x8e24aa, 0xd84315, 0x00838f, 0xc62828];
 
-function getOrCreatePartnerMesh(id, colorIdx = 0) {
-  if (partnerMeshes[id]) return partnerMeshes[id];
+// 使用 2D Canvas 繪製高畫質 3D 懸浮名字牌
+function createNameSprite(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+  ctx.fillRect(8, 8, 240, 48);
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(8, 8, 240, 48);
+
+  ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 33);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(1.6, 0.4, 1);
+  sprite.position.set(0, 2.15, 0);
+  sprite.renderOrder = 998;
+  return sprite;
+}
+
+function getOrCreatePartnerMesh(id, colorIdx = 0, name = '隊友') {
+  if (partnerMeshes[id]) {
+    if (name && partnerMeshes[id].currentName !== name) {
+      partnerMeshes[id].group.remove(partnerMeshes[id].nameSprite);
+      const newSprite = createNameSprite(name);
+      partnerMeshes[id].group.add(newSprite);
+      partnerMeshes[id].nameSprite = newSprite;
+      partnerMeshes[id].currentName = name;
+    }
+    return partnerMeshes[id];
+  }
+
   const group = new THREE.Group();
   const shirtColor = partnerColors[colorIdx % partnerColors.length];
   const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });
@@ -21,12 +59,15 @@ function getOrCreatePartnerMesh(id, colorIdx = 0) {
 
   const pLight = new THREE.SpotLight(0xddeeff, 12, 25, Math.PI / 4, 0.4, 0.5);
   pLight.position.set(0.32, 1.25, -0.55); pLight.target.position.set(0.32, 1.25, -5);
-  group.add(head, torso, legL, legR, armL, armR, torch, pLight, pLight.target);
+
+  const nameSprite = createNameSprite(name);
+  group.add(head, torso, legL, legR, armL, armR, torch, pLight, pLight.target, nameSprite);
   scene.add(group);
 
-  partnerMeshes[id] = { group, legL, legR };
+  partnerMeshes[id] = { group, legL, legR, nameSprite, currentName: name };
   return partnerMeshes[id];
 }
+
 
 const monsterGroup = new THREE.Group();
 const mSkinMat = new THREE.MeshStandardMaterial({ color: 0x8c8585, roughness: 0.9 });
