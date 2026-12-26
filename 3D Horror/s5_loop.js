@@ -43,7 +43,7 @@ window.addEventListener('resize', () => { camera.aspect = window.innerWidth / wi
 function gameLoop() {
   if (!gameRunning) return;
   if (me.alive && !levelTransitioning) {
-    const speed = (isHost && cheats.speed) ? 0.30 : 0.51;
+    const speed = (isHost && cheats.speed) ? 0.30 : 0.085;
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     let dx = 0, dz = 0;
     if (input['w'] || input['arrowup']) { dx += fx * speed; dz += fz * speed; }
@@ -52,7 +52,7 @@ function gameLoop() {
     if (input['d'] || input['arrowright']) { dx += rx * speed; dz += rz * speed; }
     if (isHost && cheats.noclip) {
       const nx = me.x + dx, nz = me.z + dz;
-      if (nx > 1 && nx < MAP.length * TILE - 1) me.x = nx;
+      if (nx > 1 && nx < MAP[0].length * TILE - 1) me.x = nx;
       if (nz > 1 && nz < MAP.length * TILE - 1) me.z = nz;
     } else {
       if (canMove(me.x + dx, me.z)) me.x += dx;
@@ -79,8 +79,7 @@ function gameLoop() {
     if (target) {
       const wp = getNextWaypoint(monster.x, monster.z, target.x, target.z);
       const mAngle = Math.atan2(wp.x - monster.x, wp.z - monster.z);
-      const curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeedconst curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeed;
-;
+      const curSpeed = LEVELS[currentLevelIdx].baseMonsterSpeed;
       const sx = Math.sin(mAngle) * curSpeed, sz = Math.cos(mAngle) * curSpeed;
       if (canMove(monster.x + sx, monster.z, 0.35)) monster.x += sx;
       if (canMove(monster.x, monster.z + sz, 0.35)) monster.z += sz;
