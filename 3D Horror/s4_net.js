@@ -4,24 +4,37 @@ const input = {};
 const cheats = { god: false, noclip: false, speed: false, fullbright: false, esp: false, keysFlash: false };
 let lastFireballTime = 0;
 
+// 多人連線儲存結構：支援多位玩家同時在線
+const hostConns = []; // 房主儲存所有訪客連線
+let playersMap = {};  // 儲存所有玩家狀態 { id: { x, z, yaw, alive, respawns } }
+
 if (localStorage.getItem('scare3d_unlocked_lv4') === 'true') {
   const mapBox = document.getElementById('map-select-box');
   if (mapBox) mapBox.style.display = 'block';
 }
 
 peer.on('open', id => {
+  me.id = id;
   document.getElementById('my-id-display').innerText = id;
-  statusEl.innerText = '3D 連線已就緒！等待加入或輸入代碼';
+  statusEl.innerText = '多人連線已就緒！可同時邀請多位朋友輸入上方代碼';
   statusEl.style.color = '#66ff66';
   document.getElementById('btn-join').disabled = false;
 });
 
-peer.on('connection', connection => { conn = connection; isHost = true; setupConnection(); });
+// 房主接收多位朋友連線（不限人數，隨時可加入）
+peer.on('connection', connection => {
+  isHost = true;
+  hostConns.push(connection);
+  setupClientConnection(connection);
+  if (!gameRunning) startGameAsHost();
+});
 
 document.getElementById('btn-join').addEventListener('click', () => {
   const targetId = document.getElementById('join-id').value.trim();
   if (!targetId) return alert('請輸入房主代碼！');
-  conn = peer.connect(targetId); isHost = false; setupConnection();
+  conn = peer.connect(targetId);
+  isHost = false;
+  setupGuestConnection(conn);
 });
 
 const lockTip = document.getElementById('lock-tip');
@@ -33,39 +46,71 @@ document.addEventListener('pointerlockchange', () => {
   document.getElementById('crosshair').style.display = (locked && me.alive) ? 'block' : 'none';
 });
 
-function setupConnection() {
-  conn.on('open', () => {
+function broadcastToGuests(payload) {
+  hostConns.forEach(c => { if (c && c.open) c.send(payload); });
+}
+
+function startGameAsHost() {
+  initAudio();
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  const sel = document.getElementById('level-select');
+  const startIdx = sel ? (parseInt(sel.value, 10) || 0) : 0;
+  loadLevel(startIdx);
+  me.alive = true; me.respawns = 1;
+  playersMap[me.id] = me;
+  lockTip.style.display = 'block'; updateHUD();
+  gameRunning = true; requestAnimationFrame(gameLoop);
+}
+
+// 房主端處理每位加入的訪客訊息
+function setupClientConnection(c) {
+  c.on('data', data => {
+    if (data.type === 'guestSync') {
+      playersMap[c.peer] = data.player;
+    } else if (data.type === 'collectKey') {
+      if (keysData[data.index] && !keysData[data.index].collected) {
+        keysData[data.index].collected = true; playSound('key'); updateHUD();
+      }
+    }
+  });
+  c.on('close', () => {
+    delete playersMap[c.peer];
+    if (partnerMeshes[c.peer]) partnerMeshes[c.peer].group.visible = false;
+  });
+}
+
+// 訪客端連線到房主
+function setupGuestConnection(c) {
+  c.on('open', () => {
     initAudio();
     document.getElementById('lobby').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
-    let startIdx = 0;
-    if (isHost) {
-      const sel = document.getElementById('level-select');
-      if (sel) startIdx = parseInt(sel.value, 10) || 0;
-    }
-    loadLevel(startIdx);
-    me.alive = true; me.respawns = 1; partner.alive = true; partner.respawns = 1;
+    loadLevel(0);
+    me.alive = true; me.respawns = 1;
     lockTip.style.display = 'block'; updateHUD();
     gameRunning = true; requestAnimationFrame(gameLoop);
   });
 
-  conn.on('data', data => {
-    if (data.type === 'sync') {
-      partner = data.player;
-      if (!isHost) {
-        if (typeof data.levelIdx === 'number' && data.levelIdx !== currentLevelIdx && !levelTransitioning) loadLevel(data.levelIdx);
-        monster = data.monster;
-        if (data.fireball) fireball = data.fireball;
-        if (keysData.length === data.keys.length) keysData = data.keys;
-        if (data.guestCaught && me.alive) handleMyDeath();
-        updateHUD();
+  c.on('data', data => {
+    if (data.type === 'worldSync') {
+      if (typeof data.levelIdx === 'number' && data.levelIdx !== currentLevelIdx && !levelTransitioning) {
+        loadLevel(data.levelIdx);
       }
-    } else if (data.type === 'collectKey' && isHost) {
-      if (keysData[data.index] && !keysData[data.index].collected) { keysData[data.index].collected = true; playSound('key'); updateHUD(); }
-    } else if (data.type === 'youCaught') { if (me.alive) handleMyDeath(); }
-    else if (data.type === 'allDead') { triggerAllDead(); }
-    else if (data.type === 'nextLevel') { goToNextLevel(data.nextIdx); }
-    else if (data.type === 'win') { triggerWin(data.solo); }
+      playersMap = data.players;
+      monster = data.monster;
+      if (data.fireball) fireball = data.fireball;
+      if (keysData.length === data.keys.length) keysData = data.keys;
+      updateHUD();
+    } else if (data.type === 'youCaught') {
+      if (me.alive) handleMyDeath();
+    } else if (data.type === 'allDead') {
+      triggerAllDead();
+    } else if (data.type === 'nextLevel') {
+      goToNextLevel(data.nextIdx);
+    } else if (data.type === 'win') {
+      triggerWin(data.solo);
+    }
   });
 }
 
@@ -83,7 +128,7 @@ function getNextWaypoint(mx, mz, tx, tz) {
   const startCol = Math.floor(mx / TILE), startRow = Math.floor(mz / TILE);
   const goalCol = Math.floor(tx / TILE), goalRow = Math.floor(tz / TILE);
   if (startCol === goalCol && startRow === goalRow) return { x: tx, z: tz };
-  const rows = MAP.length, cols =MAP[0].length;
+  const rows = MAP.length, cols = MAP[0].length;
   const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
   const queue = [{ r: startRow, c: startCol, firstStep: null }];
   visited[startRow][startCol] = true;
@@ -104,17 +149,18 @@ function getNextWaypoint(mx, mz, tx, tz) {
 function updateHUD() {
   const count = keysData.filter(k => k.collected).length, total = keysData.length;
   const lvName = LEVELS[currentLevelIdx].name;
-  const lifeText = me.alive ? `（重生：${me.respawns}）` : '（已倒地）';
+  const allP = Object.values(playersMap);
+  const aliveCount = allP.filter(p => p && p.alive).length || (me.alive ? 1 : 0);
+  const totalP = Math.max(allP.length, 1);
+  const lifeText = me.alive ? `（存活：${aliveCount}/${totalP}人 | 重生：${me.respawns}）` : `（已倒地 | 存活：${aliveCount}/${totalP}人）`;
   document.getElementById('hud-keys').innerText = `${lvName} | 目標：${count} / ${total} ${lifeText}`;
+
   const tipEl = document.getElementById('hud-tip');
   if (!me.alive) {
-    tipEl.innerText = me.respawns > 0 ? '你已倒地，請點擊重生按鈕回到起點！' : '重生機會已用盡，正在等待隊友闖關...';
+    tipEl.innerText = me.respawns > 0 ? '你已倒地，請點擊重生按鈕回到起點！' : '重生機會已用盡，正在等待其他隊友闖關...';
     tipEl.style.color = '#ff4d4d';
-  } else if (!partner.alive && partner.respawns === 0) {
-    tipEl.innerText = count === total ? '隊友已陣亡！目標已集齊，快獨自前往綠色出口！' : '⚠️ 隊友已陣亡！你必須獨自集齊剩餘目標並逃出！';
-    tipEl.style.color = count === total ? '#66ff66' : '#ff9933';
   } else {
-    tipEl.innerText = count === total ? '已集齊！快跟隊友一起前往右下角綠色出口！' : (LEVELS[currentLevelIdx].isBoss ? '🔥 警告：深淵魔王會發射追蹤火球，快躲開並集齊目標！' : '按 ESC 可解鎖滑鼠，小心黑暗中的怪物...');
+    tipEl.innerText = count === total ? '已集齊！所有存活玩家快一起前往右下角綠色出口！' : (LEVELS[currentLevelIdx].isBoss ? '🔥 警告：深淵魔王會發射追蹤火球，快躲開並集齊目標！' : '可隨時分享房間代碼讓更多朋友加入！');
     tipEl.style.color = count === total ? '#66ff66' : '#ff6666';
   }
 }
@@ -134,7 +180,7 @@ function handleMyDeath() {
     document.getElementById('scare-msg').innerText = '你被擊倒了！（剩餘 1 次重生機會）'; document.getElementById('scare-msg').style.color = '#ff9933';
     if (btn) { btn.innerText = '立即重生（回到起點）'; btn.onclick = doRespawn; btn.style.display = 'block'; }
   } else {
-    document.getElementById('scare-msg').innerText = '你已徹底陣亡！等待隊友獨自闖關...'; document.getElementById('scare-msg').style.color = '#ff3333';
+    document.getElementById('scare-msg').innerText = '你已徹底陣亡！等待其他隊友闖關...'; document.getElementById('scare-msg').style.color = '#ff3333';
     if (btn) btn.style.display = 'none';
   }
   scareEl.style.display = 'flex'; updateHUD();
@@ -172,7 +218,7 @@ function triggerWin(isSolo) {
   localStorage.setItem('scare3d_unlocked_lv4', 'true');
   const scareEl = document.getElementById('jumpscare');
   document.getElementById('scare-face').innerText = '👑';
-  document.getElementById('scare-msg').innerText = isSolo ? '奇蹟生還！擊敗深淵魔王並通關全部挑戰！' : '雙人傳奇！攜手突破深淵魔王並通關全部挑戰！';
+  document.getElementById('scare-msg').innerText = isSolo ? '奇蹟生還！擊敗深淵魔王並通關全部挑戰！' : '團隊傳奇！攜手突破深淵魔王並通關全部挑戰！';
   document.getElementById('scare-msg').style.color = '#ffd700';
   const btn = scareEl.querySelector('button');
   if (btn) { btn.innerText = '返回大廳（可自由選擇 1~11 關）'; btn.onclick = () => location.reload(); btn.style.display = 'block'; }
